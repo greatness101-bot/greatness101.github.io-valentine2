@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System.Love: My Baby 🤓</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    --accent: #ff4d6d;
+    --bg-dark: #1a1a1a;
+}
+
+body {
+    margin:0;
+    font-family: 'Courier New', Courier, monospace; /* More "coder" vibe */
+    background: #0f0f0f;
+    overflow-x:hidden;
+    text-align:center;
+    color:#eee;
+}
+
+/* Glassmorphism Overhaul */
+.card {
+    background: rgba(40, 40, 40, 0.7);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.1);
+    margin:30px auto;
+    padding:30px;
+    width:85%;
+    max-width: 500px;
+    border-radius:12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    animation: fadeIn 1s ease-out;
+}
+
+h1 { font-size: 32px; color: var(--accent); margin-top: 50px; text-transform: uppercase; letter-spacing: 2px; }
+p { font-size:16px; line-height: 1.6; color: #ccc; }
+
+/* Pixel Panda Pushing Logic */
+.stage {
+    position: relative;
+    width: 280px;
+    height: 220px;
+    margin: 40px auto;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    overflow: hidden;
+    border-bottom: 3px solid var(--accent);
+}
+
+.pixel-panda {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    font-size: 45px;
+    z-index: 10;
+    transition: transform 0.1s;
+    /* Pushing Animation */
+    animation: pushWalk 0.6s steps(2) infinite;
+}
+
+@keyframes pushWalk {
+    0% { transform: translateX(0) rotate(-5deg); }
+    100% { transform: translateX(5px) rotate(5deg); }
+}
+
+.carousel-container {
+    position: absolute;
+    width: 180px;
+    height: 130px;
+    right: -200px; /* Start offscreen */
+    bottom: 40px;
+    transition: right 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.carousel-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 2px solid white;
+    border-radius: 4px;
+}
+
+/* Buttons */
+button {
+    padding:12px 25px;
+    border:none;
+    border-radius:4px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    cursor:pointer;
+    margin:10px;
+    background: var(--accent);
+    color:white;
+    transition: 0.2s;
+}
+
+button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+
+/* Envelope Styling */
+.envelope {
+    width:150px; height:90px;
+    background:#222; border: 2px solid var(--accent);
+    margin:40px auto; position:relative; cursor:pointer;
+}
+.flap {
+    width:0; height:0;
+    border-left:75px solid transparent;
+    border-right:75px solid transparent;
+    border-bottom:45px solid var(--accent);
+    position:absolute; top:-45px; left:0;
+    transition:0.6s; transform-origin:bottom;
+}
+.open .flap { transform: rotateX(180deg); }
+
+@keyframes fadeIn { from {opacity:0; transform: translateY(10px);} to {opacity:1; transform: translateY(0);} }
+
+.heart { position:fixed; pointer-events:none; animation: floatUp 5s linear forwards; color: var(--accent); }
+@keyframes floatUp { 
+    to { transform: translateY(-110vh) rotate(360deg); opacity: 0; } 
+}
+
+#loveGame, #finalMessage { display:none; margin-top: 20px; }
+</style>
+</head>
+
+<body>
+
+<div id="init">
+    <h1>Initialize_Love.exe</h1>
+    <div class="envelope" onclick="openLetter()" id="env">
+        <div class="flap"></div>
+    </div>
+    <p>> Tap envelope to decrypt message...</p>
+</div>
+
+<div id="letter" class="card" style="display:none;">
+    <h2 style="color:var(--accent)">// INTERNAL_MEMO</h2>
+    <p>
+        I’m glad I met you. You’re one of my favorite humans. 
+        I love your laugh, your thoughtfulness, and even when you’re being a menace at cup pong 🚮. 
+        You’ve changed my life for the better and I cherish you. 🤓
+    </p>
+
+    <!-- The Pixel Pushing Stage -->
+    <div class="stage">
+        <div class="pixel-panda" id="panda">🐼</div>
+        <div class="carousel-container" id="box">
+            <img src="pic1.jpg" id="carouselImg">
+        </div>
+    </div>
+    <p style="font-size: 12px; opacity: 0.6;">[ System: Panda is pushing memories... ]</p>
+
+    <button onclick="startGame()">RUN Surprise.sh</button>
+</div>
+
+<div id="loveGame" class="card">
+    <h2>Will you be my Valentine?</h2>
+    <button onclick="sayYes()">[ YES ]</button>
+    <button id="noBtn" onmouseover="moveNo()">[ NO ]</button>
+</div>
+
+<div id="finalMessage" class="card">
+    <h1 style="margin:0">SUCCESS 😍</h1>
+    <p>I love you more than words can explain. 💞</p>
+</div>
+
+<audio id="bgMusic" loop>
+    <source src="transform.mp3" type="audio/mp3">
+</audio>
+
+<script>
+const photos = ["pic1.jpg", "pic2.jpg", "pic3.jpg"]; // Add your photo names here
+let photoIdx = 0;
+
+function openLetter(){
+    document.getElementById("env").classList.add("open");
+    setTimeout(() => {
+        document.getElementById("init").style.display="none";
+        document.getElementById("letter").style.display="block";
+        startPushing();
+    }, 800);
+
+    let music = document.getElementById("bgMusic");
+    music.volume = 0.2;
+    music.play();
+}
+
+function startPushing() {
+    const box = document.getElementById("box");
+    const panda = document.getElementById("panda");
+    const img = document.getElementById("carouselImg");
+
+    setInterval(() => {
+        // Reset position
+        box.style.transition = "none";
+        box.style.right = "-200px";
+        
+        setTimeout(() => {
+            // Push into view
+            box.style.transition = "right 2s linear";
+            box.style.right = "20px";
+            
+            // Change image for next loop
+            photoIdx = (photoIdx + 1) % photos.length;
+            setTimeout(() => { img.src = photos[photoIdx]; }, 2000);
+        }, 100);
+
+    }, 4000);
+}
+
+function startGame(){
+    document.getElementById("loveGame").style.display="block";
+    window.scrollTo(0, document.body.scrollHeight);
+}
+
+function sayYes(){
+    document.getElementById("loveGame").style.display="none";
+    document.getElementById("finalMessage").style.display="block";
+}
+
+function moveNo(){
+    let btn = document.getElementById("noBtn");
+    btn.style.position="fixed";
+    btn.style.left = Math.random()*70 + 15 + "%";
+    btn.style.top = Math.random()*70 + 15 + "%";
+}
+
+// Heart Generator
+setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML= Math.random() > 0.5 ? "❤️" : "🔥";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.top="100vh";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5000);
+}, 300);
+</script>
+
+</body>
+</html>
